@@ -5,10 +5,11 @@ self.addEventListener('install',e=>e.waitUntil(caches.open(store).then(c=>c.addA
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()))
 self.addEventListener('fetch',e=>{
  if(e.request.method!=='GET'||!e.request.url.startsWith(self.registration.scope))return
+ if(e.request.url.includes('version.json'))return
  e.respondWith((async()=>{
   const cache=await caches.open(store),key=e.request.mode==='navigate'?'./':e.request
   try{
-   const r=await fetch(e.request)
+   const r=await fetch(e.request,{cache:'no-cache'})
    if(r.ok)e.waitUntil(cache.put(key,r.clone()))
    return r
   }catch(error){
